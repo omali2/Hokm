@@ -13,7 +13,7 @@ Paketname der App: **`com.hokmkon.app`** (steht in `assetlinks.json`; nach der e
 
 ## 1. Datenschutzerklärung ausfüllen
 
-In `public/datenschutz.html` die Platzhalter `[Name, Anschrift]` und `[E-Mail-Adresse]` (in allen drei Sprachen) ersetzen, committen, pushen und auf dem Server `cd ~/Hokm && git pull`.
+Erledigt: Betreiberangaben stehen in `public/datenschutz.html` (DE/EN/FA). Bei Änderungen: committen, pushen, auf dem Server `cd ~/Hokm && git pull`.
 
 ## 2. Google-Play-Entwicklerkonto
 
