@@ -58,9 +58,19 @@ Stimmt der Fingerabdruck nicht, zeigt die App oben eine Browser-Adressleiste.
 
 ## 6. Formulare in der Play Console
 
-- **Datensicherheit:** Keine Daten werden an Dritte weitergegeben. Erhoben werden nur der selbst eingegebene Spielname und eine zufällige Kennung, beide nur für die Spielfunktion, nicht dauerhaft auf dem Server gespeichert; Übertragung verschlüsselt (HTTPS). Keine Konten, also keine Kontolöschung nötig.
+- **Datensicherheit:** Keine Daten werden an Dritte weitergegeben. Erhoben werden der selbst eingegebene Spielname und eine zufällige Kennung (nur für die Spielfunktion, nicht dauerhaft gespeichert) sowie freiwilliges **Feedback**: Nachrichtentext („Andere vom Nutzer erstellte Inhalte“) und optional eine Kontaktangabe (z. B. „E-Mail-Adresse“), Zweck „App-Funktionen/Entwicklung“, gespeichert bis höchstens 12 Monate. Übertragung verschlüsselt (HTTPS). Keine Konten, also keine Kontolöschung nötig.
 - **Altersfreigabe (IARC):** Kartenspiel, keine Gewalt, kein Echtgeld-Glücksspiel, keine Käufe, Spieler sehen gegenseitig ihre Namen (Nutzerinteraktion).
 - **Zielgruppe:** nicht für Kinder ausgerichtet (z. B. ab 13), sonst gelten die strengeren Familien-Richtlinien.
 - **Werbung:** Nein.
 
 Diese Angaben sind ein Vorschlag; die Verantwortung für die Richtigkeit gegenüber Google liegt beim Herausgeber.
+
+## Feedback der Tester
+
+Im Spiel gibt es eine **Feedback**-Taste (Startseite, Lobby, Tisch). Die Nachrichten landen auf dem Server in `~/Hokm/data/feedback.jsonl` (nicht im Repo). Lesen:
+
+```
+ssh developer@mybaccarat.cloud "cd ~/Hokm && npm run feedback"
+```
+
+Tester im geschlossenen Test können zusätzlich über den Play Store privates Feedback geben; das siehst du in der Play Console.

@@ -9,6 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const { WebSocketServer } = require('ws');
 const { Table } = require('./hokm');
+const { handleFeedback } = require('./feedback');
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
@@ -51,7 +52,28 @@ function playerFromUrl(u) {
   return { id: pid, username: name };
 }
 
-// ------------------------------------------------------------ HTTP (statisch)
+// ------------------------------------------------------------ HTTP (statisch + Feedback)
+
+function clientIp(req) {
+  if (TRUST_PROXY) {
+    // Der Proxy hängt die Adresse des Besuchers hinten an; vorne kann der Besucher selbst etwas eintragen
+    const parts = String(req.headers['x-forwarded-for'] || '').split(',').map((x) => x.trim()).filter(Boolean);
+    if (parts.length) return parts[parts.length - 1];
+  }
+  return req.socket.remoteAddress || '?';
+}
+
+/** Kommt die Anfrage von unserer eigenen Seite? (ohne Origin-Kopf: kein Browser, erlaubt) */
+function sameOrigin(req) {
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  try {
+    const host = new URL(origin).host;
+    return host === req.headers.host || (TRUST_PROXY && host === String(req.headers['x-forwarded-host'] || '').split(',')[0].trim());
+  } catch {
+    return false;
+  }
+}
 
 const server = http.createServer((req, res) => {
   let urlPath;
@@ -59,6 +81,13 @@ const server = http.createServer((req, res) => {
     urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   } catch {
     res.writeHead(400).end('Bad request');
+    return;
+  }
+  if (urlPath === '/api/feedback') {
+    handleFeedback(req, res, { ip: clientIp(req), sameOrigin: sameOrigin(req) }).catch((e) => {
+      console.error('Feedback-Fehler', e.message);
+      if (!res.headersSent) res.writeHead(500).end();
+    });
     return;
   }
   if (urlPath === '/') urlPath = '/index.html';

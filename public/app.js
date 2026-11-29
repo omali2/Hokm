@@ -163,6 +163,60 @@
     }
   }
 
+  // --------------------------------------------------------------- Feedback
+  // Der Dialog liegt außerhalb von #app, weil der Tisch bei jedem Zug neu gezeichnet wird.
+  let fbBusy = false;
+  function openFeedback() {
+    let el = document.getElementById('fb');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'fb';
+      el.className = 'modal';
+      document.body.appendChild(el);
+    }
+    el.innerHTML = `<form class="card-panel stack" id="fbform" role="dialog" aria-modal="true" aria-labelledby="fbtitle" novalidate>
+        <h2 id="fbtitle">${T('ui.feedbackTitle')}</h2>
+        <p class="hint">${T('ui.feedbackHint')}</p>
+        <textarea id="fbtext" name="text" rows="6" maxlength="2000" required></textarea>
+        <div><label class="hint" for="fbcontact">${T('ui.feedbackContact')}</label>
+          <input id="fbcontact" name="contact" type="text" maxlength="120" autocomplete="email"></div>
+        <p class="formerr" role="alert" hidden></p>
+        <div class="row"><button class="btn" type="submit">${T('ui.feedbackSend')}</button>
+          <button class="btn ghost" type="button" id="fbcancel">${T('ui.cancel')}</button></div>
+      </form>`;
+    el.hidden = false;
+    const form = el.querySelector('form');
+    const close = () => { el.hidden = true; el.innerHTML = ''; };
+    el.querySelector('#fbcancel').onclick = close;
+    el.onclick = (e) => { if (e.target === el) close(); };
+    el.onkeydown = (e) => { if (e.key === 'Escape') close(); };
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      if (fbBusy) return;
+      const errEl = form.querySelector('.formerr');
+      const text = form.text.value.trim();
+      if (text.length < 3) { errEl.textContent = T('err.feedbackEmpty'); errEl.hidden = false; return; }
+      fbBusy = true;
+      try {
+        const r = await fetch(url('api/feedback'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, contact: form.contact.value.trim(), name: user ? user.username : '', lang }),
+        });
+        let data = null;
+        try { data = await r.json(); } catch { /* leer */ }
+        if (r.ok) { close(); toast(T('ui.feedbackThanks')); }
+        else { errEl.textContent = srv(data, T('err.generic')); errEl.hidden = false; }
+      } catch { errEl.textContent = T('err.reconnecting'); errEl.hidden = false; }
+      fbBusy = false;
+    };
+    form.text.focus();
+  }
+  const fbButton = () => `<button type="button" class="btn ghost small" data-fb>${T('ui.feedback')}</button>`;
+  function bindFeedback() {
+    root.querySelectorAll('[data-fb]').forEach((b) => { b.onclick = (e) => { e.preventDefault(); openFeedback(); }; });
+  }
+
   let toastTimer;
   function toast(msg) {
     toastEl.textContent = msg;
@@ -200,9 +254,10 @@
           <button class="btn big" type="submit">${T('ui.play')}</button>
         </form>
         ${rulesHTML()}
-        <p class="legal">${T('ui.legal')} · <a href="datenschutz.html">${T('ui.privacy')}</a></p>
+        <p class="legal">${T('ui.legal')} · <a href="datenschutz.html">${T('ui.privacy')}</a> · <a href="#" data-fb>${T('ui.feedback')}</a></p>
       </section>`;
     bindLang();
+    bindFeedback();
     document.getElementById('authform').onsubmit = (e) => { e.preventDefault(); submitName(e.target); };
     const first = document.getElementById('username');
     if (first) first.focus();
@@ -231,7 +286,7 @@
     }).join('');
     root.innerHTML = `<section class="lobby">
       <div class="userbar"><span>${T('ui.playingAs')} <b>${esc(user.username)}</b></span>
-        <span class="userright">${langHTML()}<button class="btn ghost small" id="changename">${T('ui.changeName')}</button></span></div>
+        <span class="userright">${langHTML()}${fbButton()}<button class="btn ghost small" id="changename">${T('ui.changeName')}</button></span></div>
       <h2>${T('ui.tables')}</h2>
       <p class="hint">${T('ui.tablesHint')}</p>
       <div class="tables">${cards}</div>
@@ -240,6 +295,7 @@
     </section>`;
     bindLang();
     document.getElementById('changename').onclick = changeName;
+    bindFeedback();
     root.querySelectorAll('[data-join]').forEach((b) => { b.onclick = () => send({ t: 'join', table: b.dataset.join }); });
     root.querySelectorAll('[data-bots]').forEach((b) => { b.onclick = () => send({ t: 'bots', table: b.dataset.bots, on: b.dataset.on === '1' }); });
   }
@@ -321,7 +377,7 @@ const pos = (i) => (state.players === 2 ? ((i - state.me + 2) % 2) * 2 : (i - st
           <span class="sc">${st.players === 2 ? T('ui.opponent') : T('ui.they')} <b>${st.score[1 - st.team]}</b></span>
           <span class="sc">${T('ui.tricksLabel')} <b>${st.tricks[st.team]}</b> : <b>${st.tricks[1 - st.team]}</b></span>
         </span>
-        <span class="userright">${bots}${langHTML()}</span>
+        <span class="userright">${bots}${langHTML()}${fbButton()}</span>
       </div>
       <div class="felt">${seats}${centerHTML()}${meHTML()}</div>
       <div class="log" id="log">${st.log.map((l) => `<div>${esc(logLine(l))}</div>`).join('')}</div>
@@ -331,6 +387,7 @@ const pos = (i) => (state.players === 2 ? ((i - state.me + 2) % 2) * 2 : (i - st
     const log = document.getElementById('log');
     if (log) log.scrollTop = log.scrollHeight;
     document.getElementById('leave').onclick = () => send({ t: 'leave' });
+    bindFeedback();
     const bb = document.getElementById('botsbtn');
     if (bb) bb.onclick = () => send({ t: 'bots', on: !st.botsOn });
     root.querySelectorAll('[data-suit]').forEach((b) => { b.onclick = () => send({ t: 'trump', suit: Number(b.dataset.suit) }); });

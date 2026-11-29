@@ -154,3 +154,14 @@ html[dir="rtl"] .felt, html[dir="rtl"] .hand, html[dir="rtl"] .langsw { directio
 html[dir="rtl"] .felt .seat, html[dir="rtl"] .felt .msgbox, html[dir="rtl"] .felt .turnbanner, html[dir="rtl"] .felt .sub2 { direction: rtl; }
 html[dir="rtl"] .hokmtag { margin-left: 0; margin-right: 6px; }
 .langsw button[lang="fa"] { font-family: Tahoma, "Geeza Pro", sans-serif; }
+
+/* Feedback-Dialog */
+.modal { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.6); }
+.modal[hidden] { display: none; }
+.modal form { width: min(520px, 100%); max-height: 100%; overflow: auto; }
+.modal h2 { margin: 0; }
+.modal textarea { width: 100%; box-sizing: border-box; background: #0b1f15; border: 1px solid rgba(201, 162, 75, 0.45); border-radius: 10px; padding: 11px 14px; color: var(--text); font: inherit; resize: vertical; }
+.modal textarea:focus { outline: none; border-color: var(--brass-hi); box-shadow: 0 0 0 2px rgba(236, 212, 138, 0.2); }
+.legal a[data-fb] { color: var(--muted); }
+.modal .row { display: flex; gap: 10px; flex-wrap: wrap; }
+html[dir="rtl"] .stack { text-align: right; }

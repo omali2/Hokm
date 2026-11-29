@@ -6,6 +6,11 @@
  */
 process.env.TIME_SCALE = '0.002';
 process.env.TURN_MS = '1000000'; // mal TIME_SCALE: genug Zeit für den Test-Spieler
+const os = require('node:os');
+const fs = require('node:fs');
+const path = require('node:path');
+const FB_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'hokm-fb-'));
+process.env.FEEDBACK_FILE = path.join(FB_DIR, 'feedback.jsonl');
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -31,6 +36,7 @@ test.after(async () => {
   for (const room of rooms.values()) room.table.closeAll();
   for (const ws of wss.clients) ws.terminate();
   await new Promise((r) => server.close(r));
+  fs.rmSync(FB_DIR, { recursive: true, force: true });
 });
 
 const newPid = () => crypto.randomBytes(18).toString('base64url');
@@ -146,4 +152,23 @@ test('Gleiche Spieler-ID kommt nach Verbindungsabbruch an den Platz zurück', as
   c2.send({ t: 'leave' });
   await waitFor(() => c2.left, 3000, 'Aufstehen');
   c2.ws.close();
+});
+
+test('Feedback: wird als JSON-Zeile gespeichert, ohne IP; leer, fremde Herkunft und Flut werden abgelehnt', async () => {
+  const post = (body, headers = {}) =>
+    fetch(`http://127.0.0.1:${base}/api/feedback`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+  assert.equal((await post({ text: '  ' })).status, 400);
+  assert.equal((await post({ text: 'Hallo' }, { Origin: 'https://boese.example' })).status, 403);
+  assert.equal((await fetch(`http://127.0.0.1:${base}/api/feedback`)).status, 405);
+  const ok = await post({ text: 'Trumpf-Anzeige ist super', contact: 'tester@example.org', name: 'Anna', lang: 'de' });
+  assert.equal(ok.status, 200);
+  const lines = fs.readFileSync(process.env.FEEDBACK_FILE, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  assert.equal(lines.length, 1);
+  assert.equal(lines[0].text, 'Trumpf-Anzeige ist super');
+  assert.equal(lines[0].contact, 'tester@example.org');
+  assert.ok(!JSON.stringify(lines[0]).includes('127.0.0.1'), 'keine IP gespeichert');
+  // höchstens 5 pro Stunde und Adresse
+  const codes = [];
+  for (let i = 0; i < 5; i++) codes.push((await post({ text: 'Nachricht ' + i })).status);
+  assert.deepEqual(codes, [200, 200, 200, 200, 429]);
 });
