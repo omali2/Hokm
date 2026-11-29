@@ -29,3 +29,7 @@ Gibt es den Proxy schon (z. B. `location /hokm/` → Port 3002 in einem bestehen
 - Log ansehen: `journalctl -u hokm -f`
 
 Alte Einrichtungen (pm2-Prozess „Hokm“, alte nginx- oder Apache-Einträge für `/hokm/`) vorher abschalten, sonst ist der Port doppelt belegt.
+
+### Aktive Einrichtung auf mybaccarat.cloud
+
+`deploy/mybaccarat.cloud/` enthält Kopien der Dateien, die dort gerade laufen: den nginx-Proxy (`nginx-mybaccarat.cloud.conf`, auf dem Server `/etc/nginx/sites-available/baccarat-app-https`) und den Autostart (`hokm.service`, auf dem Server `/etc/systemd/system/hokm.service`). Ändert sich etwas auf dem Server, die Kopien hier nachziehen.

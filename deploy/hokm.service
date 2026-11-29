@@ -1,5 +1,5 @@
 # systemd-Dienst für Hokm: startet beim Hochfahren und nach Abstürzen neu.
-# deploy/install.sh ersetzt HOKM_USER, HOKM_DIR, HOKM_PORT und NODE_BIN.
+# Die großgeschriebenen Platzhalter (Benutzer, Ordner, Port, Node-Pfad) ersetzt deploy/install.sh.
 [Unit]
 Description=Hokm (Kartenspiel)
 After=network-online.target

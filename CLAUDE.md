@@ -18,7 +18,7 @@ Spieler ohne Konto: Der Browser erzeugt einmal eine zufällige Spieler-ID (`hokm
 - `server/server.js` – statische Dateien, WebSocket `/ws` (Name und Spieler-ID in der Adresse), feste Tische (`TABLE_DEFS`: `anfaenger` 60 s Bedenkzeit, `tisch-1..3` 30 s, `duell-1..2` mit `players: 2`). Nachrichten: `join{table}`, `trump{suit}`, `play{card}`, `leave`, `bots{table?,on}`.
 - `public/` – Client ohne Build (`index.html`, `style.css`, `app.js`, `i18n.js`). Nur relative Adressen (`BASE`), damit es unter `/hokm/` läuft.
 - `test/` – `hokm` (Regeln, Punkte, Simulation), `e2e` (echter Server).
-- `deploy/` – Server-Einrichtung: `install.sh <domain>|--ohne-nginx [port]` (mit sudo; übergibt den Ordner dem sudo-Benutzer), systemd-Dienst `hokm.service` (Autostart, `TRUST_PROXY=1`), nginx-Proxy `nginx-hokm.conf` (Spiel unter `/`, WebSocket-Upgrade, lange Timeouts). Platzhalter `HOKM_*`/`NODE_BIN` ersetzt `install.sh`.
+- `deploy/` – Server-Einrichtung: `install.sh <domain>|--ohne-nginx [port]` (mit sudo; übergibt den Ordner dem sudo-Benutzer), systemd-Dienst `hokm.service` (Autostart, `TRUST_PROXY=1`), nginx-Proxy `nginx-hokm.conf` (Spiel unter `/`, WebSocket-Upgrade, lange Timeouts). Platzhalter `HOKM_*`/`NODE_BIN` ersetzt `install.sh`. `deploy/mybaccarat.cloud/` = Kopien der aktiven Dateien auf dem Produktionsserver (nginx-Site `baccarat-app-https`, `/etc/systemd/system/hokm.service`), Hokm dort unter `/` auf Port 3002.
 - Trumpf-Anzeige: neben dem Hakem-Abzeichen als „Hokm: Kreuz ♣“ (`hokmTag()` in `app.js`), nicht oben in der Leiste.
 
 ## Regeln, die man nicht versehentlich ändern darf
