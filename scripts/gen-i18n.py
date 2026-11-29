@@ -1,4 +1,5 @@
-# Erzeugt public/i18n.js aus den Paaren (Schlüssel, Deutsch, Englisch). Aufruf: python3 scripts/gen-i18n.py
+# Erzeugt public/i18n.js aus den Paaren (Schlüssel, Deutsch, Englisch) und dem Wörterbuch FA (Persisch).
+# Aufruf: python3 scripts/gen-i18n.py
 import json, os
 P = [
 ("err.badRequest","Ungültige Anfrage.","Invalid request."),
@@ -91,15 +92,116 @@ P = [
 ("ui.suit1","Karo","Diamonds"),
 ("ui.suit2","Herz","Hearts"),
 ("ui.suit3","Pik","Spades"),
+("log.kot","Kot","Kot"),
+("log.hakemKot","Hakem-Kot","Hakem-Kot"),
 ]
+# Persisch (Farsi), wird von rechts nach links angezeigt. Fachwörter wie am iranischen Spieltisch:
+# Hakem = حاکم, Trumpf = حکم, Stich = دست, Hand = دور, Spiel = بازی, Kot = کُت.
+FA = {
+"err.badRequest": "درخواست نامعتبر است.",
+"err.generic": "انجام نشد. لطفاً دوباره امتحان کن.",
+"err.internal": "خطای داخلی.",
+"err.noTable": "این میز وجود ندارد.",
+"err.reconnecting": "اتصال به سرور برقرار نیست. در حال اتصال دوباره …",
+"err.replaced": "الان در پنجرهٔ دیگری بازی می‌کنی.",
+"err.name": "نام باید ۲ تا ۱۶ نویسه باشد: حرف، عدد، فاصله، _ . -",
+"err.full": "این میز الان پر است. میز دیگری انتخاب کن.",
+"err.notNow": "الان این کار ممکن نیست.",
+"err.notHakem": "فقط حاکم حکم را انتخاب می‌کند.",
+"err.badSuit": "خال نامعتبر است.",
+"err.notYourTurn": "الان نوبت تو نیست.",
+"err.noCard": "این کارت را نداری.",
+"err.followSuit": "باید از همان خال بازی کنی.",
+"err.botsOthers": "بازیکنان دیگری سر میز نشسته‌اند، الان نمی‌شود این تنظیم را عوض کرد.",
+
+"log.join": "{name} سر میز نشست.",
+"log.firstAce": "اولین آس به {name} رسید: {name} حاکم است.",
+"log.hakem": "دور تازه. حاکم: {name}",
+"log.trump": "{name} حکم را {s} انتخاب کرد.",
+"log.trick": "{name} دست را برد.",
+"log.hand": "دور به {team} رسید: {points} {pt}{kind}",
+"log.match": "بازی را {team} برد!",
+"log.kot": "کُت",
+"log.hakemKot": "کُت حاکم",
+
+"ui.sub": "حکم – بازی ورق ایرانی، دو به دو",
+"ui.yourName": "نام تو سر میز",
+"ui.nameHelp": "۲ تا ۱۶ نویسه. بدون حساب کاربری، بدون رمز.",
+"ui.play": "بازی کن",
+"ui.playingAs": "بازی با نام",
+"ui.changeName": "تغییر نام",
+"ui.hokm": "حکم",
+"ui.legal": "فقط یک بازی ورق برای سرگرمی. امتیاز مهم است، نه پول.",
+"ui.netLost": "اتصال قطع شد – در حال اتصال دوباره …",
+"ui.replaced": "الان در پنجرهٔ دیگری بازی می‌کنی.",
+"ui.takeover": "اینجا ادامه بده",
+"ui.tables": "میزها",
+"ui.tablesHint": "میزهای معمولی: چهار بازیکن در دو تیم (تو و بازیکن روبه‌رو در برابر دو نفر دیگر). میزهای دونفره: دو بازیکن، هر کس برای خودش. جاهای خالی را بات‌ها پر می‌کنند.",
+"ui.table": "میز {n}",
+"ui.beginnerTable": "میز تازه‌کارها",
+"ui.humans": "{n} بازیکن",
+"ui.botsN": "{n} بات",
+"ui.botsWith": "با بات",
+"ui.botsWithout": "فقط آدم‌ها، بدون بات (همهٔ جاها باید پر شود)",
+"ui.botsTurnOff": "بدون بات",
+"ui.botsTurnOn": "با بات",
+"ui.turnSec": "{n} ثانیه برای هر حرکت",
+"ui.join": "بنشین",
+"ui.leave": "بلند شو",
+"ui.we": "ما",
+"ui.they": "آن‌ها",
+"ui.score": "امتیاز",
+"ui.tricksLabel": "دست‌ها",
+"ui.hakem": "حاکم",
+"ui.you": "تو",
+"ui.partner": "یار",
+"ui.tagBot": "بات",
+"ui.tagAway": "غایب",
+"ui.tagLeaving": "در حال رفتن",
+"ui.empty": "خالی",
+"ui.waitPlayers": "منتظر بازیکنان دیگر … ({n} از {max})",
+"ui.starting": "الان شروع می‌شود …",
+"ui.yourTurn": "نوبت توست",
+"ui.turnOf": "نوبت {name}",
+"ui.pickTrump": "حکم را انتخاب کن (۵ کارت اولت را می‌بینی)",
+"ui.waitTrump": "{name} دارد حکم را انتخاب می‌کند …",
+"ui.handN": "دور {n}",
+"ui.handWon": "دور را {team} برد (+{n})",
+"ui.matchWon": "بازی را {team} برد!",
+"ui.newMatch": "بازی تازه به‌زودی شروع می‌شود.",
+"ui.nextHand": "دور بعد به‌زودی …",
+"ui.kot": "کُت! (هر ۷ دست)",
+"ui.hakemKot": "کُت حاکم! (تیم حاکم هیچ دستی نبرد)",
+"ui.pt": "امتیاز",
+"ui.yourCards": "کارت‌های تو",
+"ui.logTitle": "گزارش",
+"ui.rules": "قوانین کوتاه",
+"ui.rule1": "چهار بازیکن در دو تیم (روبه‌رو = یار). با ۵۲ کارت بازی می‌شود و به هر نفر ۱۳ کارت می‌رسد.",
+"ui.rule2": "حاکم ۵ کارت اول را می‌بیند و حکم را انتخاب می‌کند. بعد بقیهٔ کارت‌ها پخش می‌شود.",
+"ui.rule3": "حاکم اول بازی می‌کند. اگر بتوانی باید از همان خال بازی کنی؛ وگرنه هر کارتی، حتی حکم، آزاد است.",
+"ui.rule4": "بالاترین حکم دست را می‌برد، وگرنه بالاترین کارت از خالِ بازی‌شده (آس بالاترین است). برنده دست بعد را شروع می‌کند.",
+"ui.rule5": "تیمی که زودتر ۷ دست ببرد، دور را می‌برد: ۱ امتیاز. بردن هر ۷ دست (کُت): ۲ امتیاز. اگر تیم مقابل ببرد و تیم حاکم هیچ دستی نبرده باشد (کُت حاکم): ۳ امتیاز.",
+"ui.rule6": "اگر تیم حاکم ببازد، بازیکن بعدی حاکم می‌شود، وگرنه حاکم می‌ماند. هر تیم زودتر به ۷ امتیاز برسد، بازی را می‌برد.",
+"ui.duel": "دونفره {n} (یک به یک)",
+"ui.opponent": "حریف",
+"ui.rule7": "دونفره: سر میز دونفره فقط دو بازیکن با هم بازی می‌کنند و هر کس تیم خودش است. بقیهٔ قوانین همان است.",
+"ui.idleKick": "دو بار بازی نکردی و از سر میز برداشته شدی.",
+"ui.suit0": "گشنیز",
+"ui.suit1": "خشت",
+"ui.suit2": "دل",
+"ui.suit3": "پیک",
+}
+
 de = {k: d for k, d, e in P}
 en = {k: e for k, d, e in P}
 assert len(de) == len(P)
+fa = FA
+assert set(fa) == set(de), ("FA passt nicht", sorted(set(de) ^ set(fa)))
 def js(o):
     return '{\n' + ',\n'.join('  %s: %s' % (json.dumps(k, ensure_ascii=False), json.dumps(v, ensure_ascii=False)) for k, v in sorted(o.items())) + '\n}'
 out = """'use strict';
 /**
- * Übersetzungen (Deutsch und Englisch), erzeugt mit scripts/gen-i18n.py (dort ändern, nicht hier).
+ * Übersetzungen (Deutsch, Englisch, Persisch), erzeugt mit scripts/gen-i18n.py (dort ändern, nicht hier).
  * Der Server schickt nur Schlüssel plus Werte (Protokollzeilen, Fehler), der Client übersetzt sie.
  * Platzhalter: {name}. T() gibt Text zurück, TH() maskiert die Werte für HTML.
  */
@@ -111,7 +213,9 @@ out = """'use strict';
 
   const en = %s;
 
-  const DICT = { de, en };
+  const fa = %s;
+
+  const DICT = { de, en, fa };
   const fill = (s, p, enc) =>
     s.replace(/\\{(\\w+)\\}/g, (m, k) => (p && p[k] != null ? (enc ? enc(p[k]) : String(p[k])) : m));
   const escHtml = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -126,7 +230,7 @@ out = """'use strict';
     const s = (DICT[lang] && DICT[lang][k]) ?? de[k] ?? k;
     return fill(s, p, escHtml);
   }
-  return { t, th, langs: ['de', 'en'], DICT };
+  return { t, th, langs: ['de', 'en', 'fa'], rtl: ['fa'], DICT };
 });
-""" % (js(de), js(en))
-open(os.path.join(os.path.dirname(__file__), '..', 'public', 'i18n.js'), 'w').write(out)
+""" % (js(de), js(en), js(fa))
+open(os.path.join(os.path.dirname(__file__), '..', 'public', 'i18n.js'), 'w', encoding='utf-8').write(out)

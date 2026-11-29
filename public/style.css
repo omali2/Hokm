@@ -145,3 +145,11 @@ details.rules ul { margin: 8px 0 0; padding-left: 18px; }
   .mid { min-height: 104px; }
   .turnbanner { font-size: 0.95em; }
 }
+
+/* Persisch (rechts nach links): Texte laufen von rechts, der Spieltisch bleibt wie er ist
+   (links/rechts-Plätze, Kartenreihenfolge), nur Beschriftungen darin sind RTL. */
+html[lang="fa"] body { font-family: Vazirmatn, Tahoma, "Segoe UI", "Geeza Pro", sans-serif; }
+html[dir="rtl"] .felt, html[dir="rtl"] .hand, html[dir="rtl"] .langsw { direction: ltr; }
+html[dir="rtl"] .felt .seat, html[dir="rtl"] .felt .msgbox, html[dir="rtl"] .felt .turnbanner, html[dir="rtl"] .felt .sub2 { direction: rtl; }
+html[dir="rtl"] .hokmtag { margin-left: 0; margin-right: 6px; }
+.langsw button[lang="fa"] { font-family: Tahoma, "Geeza Pro", sans-serif; }

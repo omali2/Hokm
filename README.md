@@ -1,6 +1,6 @@
 # Hokm
 
-Persisches Stichspiel im Browser: vier Spieler in zwei Teams (oder zwei im Duell), mit Bots, auf Deutsch und Englisch.
+Persisches Stichspiel im Browser: vier Spieler in zwei Teams (oder zwei im Duell), mit Bots, auf Deutsch, Englisch und Persisch (فارسی).
 Keine Datenbank, keine Registrierung – man gibt nur einen Namen ein und setzt sich an einen Tisch.
 
 ```

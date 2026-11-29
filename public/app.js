@@ -32,12 +32,22 @@
   }
   let reconnectTimer = null;
 
-  // Sprache: gemerkt im Browser, sonst nach der Browser-Sprache
+  // Sprache: gemerkt im Browser, sonst nach der Browser-Sprache (de, fa, sonst en)
+  const browserLang = () => {
+    const b = String(navigator.language || '').toLowerCase();
+    return b.startsWith('de') ? 'de' : b.startsWith('fa') ? 'fa' : 'en';
+  };
   let lang = 'en';
   try {
     const v = localStorage.getItem('hokm_lang');
-    lang = v === 'de' || v === 'en' ? v : String(navigator.language || '').toLowerCase().startsWith('de') ? 'de' : 'en';
-  } catch { lang = String(navigator.language || '').toLowerCase().startsWith('de') ? 'de' : 'en'; }
+    lang = I18N.langs.includes(v) ? v : browserLang();
+  } catch { lang = browserLang(); }
+  // Persisch läuft von rechts nach links; der Spieltisch selbst bleibt gespiegelt-frei (CSS)
+  const applyLang = () => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = I18N.rtl.includes(lang) ? 'rtl' : 'ltr';
+  };
+  applyLang();
   const T = (k, p) => I18N.t(lang, k, p);
   const srv = (m, fallback) => (m && m.k ? T(m.k, m.p) : (m && (m.msg || m.error)) || fallback);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -49,19 +59,19 @@
     if (p.suit != null) p.s = SUIT[p.suit] + ' ' + T('ui.suit' + p.suit);
     if (p.t != null) p.team = teamName(p.t);
     if (p.points != null) p.pt = T('ui.pt');
-    if (l.k === 'log.hand') p.kind = p.kind === 'kot' ? ' – Kot' : p.kind === 'hakemKot' ? ' – Hakem-Kot' : '';
+    if (l.k === 'log.hand') p.kind = p.kind === 'kot' ? ' – ' + T('log.kot') : p.kind === 'hakemKot' ? ' – ' + T('log.hakemKot') : '';
     return T(l.k, p);
   }
 
   function setLang(l) {
     lang = l;
     try { localStorage.setItem('hokm_lang', l); } catch { /* egal */ }
-    document.documentElement.lang = l;
+    applyLang();
     netEl.textContent = T('ui.netLost');
     root.innerHTML = '';
     render();
   }
-  const langHTML = () => `<span class="langsw" role="group" aria-label="Language"><button type="button" data-lang="de" class="${lang === 'de' ? 'on' : ''}">DE</button><button type="button" data-lang="en" class="${lang === 'en' ? 'on' : ''}">EN</button></span>`;
+  const langHTML = () => `<span class="langsw" role="group" aria-label="Language"><button type="button" data-lang="de" class="${lang === 'de' ? 'on' : ''}">DE</button><button type="button" data-lang="en" class="${lang === 'en' ? 'on' : ''}">EN</button><button type="button" data-lang="fa" lang="fa" class="${lang === 'fa' ? 'on' : ''}">فا</button></span>`;
   function tableName(t) {
     const m = /^tisch-(\d+)$/.exec(t.id || '');
     if (m) return T('ui.table', { n: m[1] });
