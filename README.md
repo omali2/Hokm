@@ -21,6 +21,8 @@ sudo ./deploy/install.sh hokm.example.de 3000
 sudo certbot --nginx -d hokm.example.de
 ```
 
+Gibt es den Proxy schon (z. B. `location /hokm/` → Port 3002 in einem bestehenden nginx), nur den Dienst einrichten: `sudo ./deploy/install.sh --ohne-nginx 3002`.
+
 `install.sh` installiert die Abhängigkeiten, richtet den Autostart als systemd-Dienst `hokm` ein (`deploy/hokm.service`, startet nach Absturz und Neustart von selbst) und legt den nginx-Proxy an (`deploy/nginx-hokm.conf`, mit WebSocket-Weiterleitung).
 
 - Neu starten nach Änderungen: `sudo systemctl restart hokm`
