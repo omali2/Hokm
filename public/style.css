@@ -38,6 +38,7 @@ input:focus { border-color: var(--brass-hi); box-shadow: 0 0 0 2px rgba(236, 212
 .hint { color: var(--muted); font-size: 0.85em; }
 .fine { display: block; margin-top: 4px; font-size: 0.8em; opacity: 0.65; }
 .legal { margin-top: 16px; color: var(--muted); font-size: 0.8em; }
+.legal a { color: var(--muted); }
 .formerr { color: var(--danger); margin: 0; }
 .langsw { display: inline-flex; gap: 2px; background: rgba(0, 0, 0, 0.45); border-radius: 8px; padding: 2px; vertical-align: middle; }
 .langsw button { background: transparent; color: #e8e2d0; border: 0; padding: 4px 9px; border-radius: 6px; font: 600 12px/1 inherit; cursor: pointer; }

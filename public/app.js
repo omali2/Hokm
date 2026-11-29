@@ -200,7 +200,7 @@
           <button class="btn big" type="submit">${T('ui.play')}</button>
         </form>
         ${rulesHTML()}
-        <p class="legal">${T('ui.legal')}</p>
+        <p class="legal">${T('ui.legal')} · <a href="datenschutz.html">${T('ui.privacy')}</a></p>
       </section>`;
     bindLang();
     document.getElementById('authform').onsubmit = (e) => { e.preventDefault(); submitName(e.target); };
@@ -236,6 +236,7 @@
       <p class="hint">${T('ui.tablesHint')}</p>
       <div class="tables">${cards}</div>
       ${rulesHTML()}
+      <p class="legal"><a href="datenschutz.html">${T('ui.privacy')}</a></p>
     </section>`;
     bindLang();
     document.getElementById('changename').onclick = changeName;

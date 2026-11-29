@@ -78,6 +78,13 @@ const rejected = (u) =>
 test('Statische Seite, keine API, WebSocket nur mit gültigem Namen und Spieler-ID', async () => {
   assert.equal((await get('/')).status, 200);
   assert.equal((await get('/api/me')).status, 404);
+  // Play Store (Trusted Web Activity): Asset Links und Datenschutzseite müssen erreichbar sein
+  const al = await get('/.well-known/assetlinks.json');
+  assert.equal(al.status, 200);
+  assert.match(al.headers.get('content-type'), /application\/json/);
+  assert.equal((await al.json())[0].target.namespace, 'android_app');
+  assert.equal((await get('/datenschutz.html')).status, 200);
+  assert.equal((await get('/manifest.webmanifest')).status, 200);
   await rejected(`ws://127.0.0.1:${base}/ws`);
   await rejected(wsUrl('A', newPid())); // Name zu kurz
   await rejected(wsUrl('Anna', 'kurz')); // ID zu kurz

@@ -19,6 +19,7 @@ Spieler ohne Konto: Der Browser erzeugt einmal eine zufällige Spieler-ID (`hokm
 - `public/` – Client ohne Build (`index.html`, `style.css`, `app.js`, `i18n.js`). Nur relative Adressen (`BASE`), damit es unter `/hokm/` läuft.
 - `test/` – `hokm` (Regeln, Punkte, Simulation), `e2e` (echter Server).
 - `deploy/` – Server-Einrichtung: `install.sh <domain>|--ohne-nginx [port]` (mit sudo; übergibt den Ordner dem sudo-Benutzer), systemd-Dienst `hokm.service` (Autostart, `TRUST_PROXY=1`), nginx-Proxy `nginx-hokm.conf` (Spiel unter `/`, WebSocket-Upgrade, lange Timeouts). Platzhalter `HOKM_*`/`NODE_BIN` ersetzt `install.sh`. `deploy/mybaccarat.cloud/` = Kopien der aktiven Dateien auf dem Produktionsserver (nginx-Site `baccarat-app-https`, `/etc/systemd/system/hokm.service`), Hokm dort unter `/` auf Port 3002.
+- Play Store: Android-App als Trusted Web Activity auf `https://mybaccarat.cloud/` (Paket `cloud.mybaccarat.hokm`), Anleitung `deploy/PLAYSTORE.md`. Dafür nötig: `public/manifest.webmanifest`, `public/sw.js`, `public/.well-known/assetlinks.json` (Fingerabdruck eintragen), `public/datenschutz.html` (Betreiberdaten eintragen). `.json` wird als `application/json` ausgeliefert.
 - Trumpf-Anzeige: neben dem Hakem-Abzeichen als „Hokm: Kreuz ♣“ (`hokmTag()` in `app.js`), nicht oben in der Leiste.
 
 ## Regeln, die man nicht versehentlich ändern darf

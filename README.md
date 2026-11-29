@@ -33,3 +33,7 @@ Alte Einrichtungen (pm2-Prozess „Hokm“, alte nginx- oder Apache-Einträge f�
 ### Aktive Einrichtung auf mybaccarat.cloud
 
 `deploy/mybaccarat.cloud/` enthält Kopien der Dateien, die dort gerade laufen: den nginx-Proxy (`nginx-mybaccarat.cloud.conf`, auf dem Server `/etc/nginx/sites-available/baccarat-app-https`) und den Autostart (`hokm.service`, auf dem Server `/etc/systemd/system/hokm.service`). Ändert sich etwas auf dem Server, die Kopien hier nachziehen.
+
+## Android-App (Google Play)
+
+Anleitung: [deploy/PLAYSTORE.md](deploy/PLAYSTORE.md)
