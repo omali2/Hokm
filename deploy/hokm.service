@@ -1,0 +1,24 @@
+# systemd-Dienst für Hokm: startet beim Hochfahren und nach Abstürzen neu.
+# deploy/install.sh ersetzt HOKM_USER, HOKM_DIR, HOKM_PORT und NODE_BIN.
+[Unit]
+Description=Hokm (Kartenspiel)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=HOKM_USER
+WorkingDirectory=HOKM_DIR
+Environment=NODE_ENV=production
+Environment=PORT=HOKM_PORT
+Environment=TRUST_PROXY=1
+ExecStart=NODE_BIN server/server.js
+Restart=always
+RestartSec=3
+# Etwas Schutz: kein Schreiben ins System, eigenes /tmp
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

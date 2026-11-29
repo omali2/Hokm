@@ -18,6 +18,7 @@ Spieler ohne Konto: Der Browser erzeugt einmal eine zufällige Spieler-ID (`hokm
 - `server/server.js` – statische Dateien, WebSocket `/ws` (Name und Spieler-ID in der Adresse), feste Tische (`TABLE_DEFS`: `anfaenger` 60 s Bedenkzeit, `tisch-1..3` 30 s, `duell-1..2` mit `players: 2`). Nachrichten: `join{table}`, `trump{suit}`, `play{card}`, `leave`, `bots{table?,on}`.
 - `public/` – Client ohne Build (`index.html`, `style.css`, `app.js`, `i18n.js`). Nur relative Adressen (`BASE`), damit es unter `/hokm/` läuft.
 - `test/` – `hokm` (Regeln, Punkte, Simulation), `e2e` (echter Server).
+- `deploy/` – Server-Einrichtung: `install.sh <domain> [port]` (mit sudo), systemd-Dienst `hokm.service` (Autostart, `TRUST_PROXY=1`), nginx-Proxy `nginx-hokm.conf` (Spiel unter `/`, WebSocket-Upgrade, lange Timeouts). Platzhalter `HOKM_*`/`NODE_BIN` ersetzt `install.sh`.
 - Trumpf-Anzeige: neben dem Hakem-Abzeichen als „Hokm: Kreuz ♣“ (`hokmTag()` in `app.js`), nicht oben in der Leiste.
 
 ## Regeln, die man nicht versehentlich ändern darf

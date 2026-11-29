@@ -10,3 +10,20 @@ npm test
 ```
 
 Läuft auch unter einem Unterpfad hinter einem Proxy (z. B. `/hokm/`, mit `TRUST_PROXY=1`); WebSockets müssen durchgereicht werden.
+
+## Auf einem Server einrichten (Ubuntu, nginx)
+
+Voraussetzungen: Node.js ab 18, nginx, eine Domain, die auf den Server zeigt.
+
+```
+git clone git@github.com:omali2/Hokm.git && cd Hokm
+sudo ./deploy/install.sh hokm.example.de 3000
+sudo certbot --nginx -d hokm.example.de
+```
+
+`install.sh` installiert die Abhängigkeiten, richtet den Autostart als systemd-Dienst `hokm` ein (`deploy/hokm.service`, startet nach Absturz und Neustart von selbst) und legt den nginx-Proxy an (`deploy/nginx-hokm.conf`, mit WebSocket-Weiterleitung).
+
+- Neu starten nach Änderungen: `sudo systemctl restart hokm`
+- Log ansehen: `journalctl -u hokm -f`
+
+Alte Einrichtungen (pm2-Prozess „Hokm“, alte nginx- oder Apache-Einträge für `/hokm/`) vorher abschalten, sonst ist der Port doppelt belegt.
