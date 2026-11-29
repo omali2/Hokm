@@ -30,7 +30,18 @@ Gibt es den Proxy schon (z. B. `location /hokm/` → Port 3002 in einem bestehen
 
 Alte Einrichtungen (pm2-Prozess „Hokm“, alte nginx- oder Apache-Einträge für `/hokm/`) vorher abschalten, sonst ist der Port doppelt belegt.
 
-### Aktive Einrichtung auf mybaccarat.cloud
+### Aktive Einrichtung auf hokmkon.com
+
+Server `hokm@hokmkon.com` (Benutzer `hokm`, Anmeldung per SSH-Schlüssel), Spiel unter <https://hokmkon.com/>. `deploy/hokmkon.com/` enthält Kopien der Dateien, die dort laufen: nginx-Proxy mit HTTPS (`nginx-hokm.conf`, auf dem Server `/etc/nginx/sites-available/hokm`), Autostart (`hokm.service`) und das Skript der Ersteinrichtung (`einrichten.sh`: Pakete, Firewall, `install.sh`, certbot).
+
+Update einspielen:
+
+```
+ssh hokm@hokmkon.com "cd ~/Hokm && git pull"
+ssh -t hokm@hokmkon.com "sudo systemctl restart hokm"
+```
+
+### Alte Einrichtung auf mybaccarat.cloud
 
 `deploy/mybaccarat.cloud/` enthält Kopien der Dateien, die dort gerade laufen: den nginx-Proxy (`nginx-mybaccarat.cloud.conf`, auf dem Server `/etc/nginx/sites-available/baccarat-app-https`) und den Autostart (`hokm.service`, auf dem Server `/etc/systemd/system/hokm.service`). Ändert sich etwas auf dem Server, die Kopien hier nachziehen.
 
