@@ -39,9 +39,6 @@ input:focus { border-color: var(--brass-hi); box-shadow: 0 0 0 2px rgba(236, 212
 .fine { display: block; margin-top: 4px; font-size: 0.8em; opacity: 0.65; }
 .legal { margin-top: 16px; color: var(--muted); font-size: 0.8em; }
 .formerr { color: var(--danger); margin: 0; }
-.tabs { display: flex; gap: 6px; margin-bottom: 14px; }
-.tab { flex: 1; background: rgba(255, 255, 255, 0.05); color: var(--muted); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; padding: 9px; cursor: pointer; }
-.tab.on { background: rgba(201, 162, 75, 0.25); color: var(--brass-hi); border-color: rgba(201, 162, 75, 0.6); }
 .langsw { display: inline-flex; gap: 2px; background: rgba(0, 0, 0, 0.45); border-radius: 8px; padding: 2px; vertical-align: middle; }
 .langsw button { background: transparent; color: #e8e2d0; border: 0; padding: 4px 9px; border-radius: 6px; font: 600 12px/1 inherit; cursor: pointer; }
 .langsw button.on { background: #d9b24c; color: #1b1b1b; }
@@ -51,9 +48,6 @@ input:focus { border-color: var(--brass-hi); box-shadow: 0 0 0 2px rgba(236, 212
 details.rules { margin-top: 14px; text-align: left; color: var(--muted); font-size: 0.92em; }
 details.rules summary { cursor: pointer; color: var(--brass-hi); }
 details.rules ul { margin: 8px 0 0; padding-left: 18px; }
-nav.games { display: flex; justify-content: center; gap: 6px; margin: 0 0 12px; }
-nav.games a { color: var(--muted); text-decoration: none; padding: 5px 14px; border: 1px solid rgba(201, 162, 75, 0.35); border-radius: 999px; font-size: 0.9em; }
-nav.games a.on { background: rgba(201, 162, 75, 0.25); color: var(--brass-hi); border-color: rgba(201, 162, 75, 0.7); }
 
 /* ----------------------------------------------------------------- Lobby */
 .userbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.92em; flex-wrap: wrap; }
@@ -76,7 +70,6 @@ nav.games a.on { background: rgba(201, 162, 75, 0.25); color: var(--brass-hi); b
 .scoreboard { display: flex; gap: 14px; align-items: center; font-size: 0.95em; flex-wrap: wrap; }
 .scoreboard .sc { background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(201, 162, 75, 0.35); border-radius: 10px; padding: 4px 12px; }
 .scoreboard .sc b { color: var(--brass-hi); font-size: 1.15em; }
-.trumpbadge { font-size: 1.1em; padding: 4px 12px; border-radius: 999px; background: rgba(0, 0, 0, 0.4); border: 1px solid var(--brass); }
 .red { color: #ff6a60; }
 .felt { position: relative; border-radius: 4px; border: 8px solid #3b2a12; background: radial-gradient(ellipse at 50% 40%, var(--felt-1), var(--felt-2)); box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.5), 0 10px 40px rgba(0, 0, 0, 0.5);
   display: grid; grid-template-columns: 1fr minmax(0, 2fr) 1fr; grid-template-rows: auto minmax(110px, 1fr) auto; aspect-ratio: 4 / 3; grid-template-areas: ". top ." "left mid right" "me me me"; gap: 6px; padding: 8px 12px; }
@@ -120,6 +113,7 @@ nav.games a.on { background: rgba(201, 162, 75, 0.25); color: var(--brass-hi); b
 .hand .card.dim { background: #9a9788; color: #3a3a35; }
 .hand .card.dim.r { color: #7d3a36; }
 .turnbanner { color: var(--brass-hi); font-weight: 700; min-height: 1.4em; text-align: center; }
+.hokmtag { display: inline-block; margin-left: 6px; padding: 1px 9px; border-radius: 3px; background: rgba(0, 0, 0, 0.45); border: 1px solid var(--brass); font-weight: 700; font-size: 0.85em; white-space: nowrap; }
 .trumppick { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .trumppick .btn { font-size: 1.3em; padding: 8px 16px; }
 .log { margin-top: 10px; background: rgba(0, 0, 0, 0.3); border-radius: 10px; padding: 8px 12px; font-size: 0.85em; color: var(--muted); max-height: 120px; overflow: auto; }
@@ -133,7 +127,6 @@ nav.games a.on { background: rgba(201, 162, 75, 0.25); color: var(--brass-hi); b
   .bar { gap: 6px; }
   .scoreboard { order: 3; width: 100%; justify-content: space-between; gap: 6px; font-size: 0.88em; }
   .scoreboard .sc { padding: 3px 8px; flex: 1; text-align: center; }
-  .trumpbadge { font-size: 1em; padding: 3px 10px; }
   .felt { aspect-ratio: auto; padding: 8px 6px 10px; border-width: 5px; border-radius: 3px; grid-template-columns: 1fr 1.5fr 1fr; grid-template-rows: auto minmax(104px, auto) auto; gap: 6px; }
   .card { width: 44px; height: 64px; font-size: 16px; }
   .card .sy { font-size: 19px; }

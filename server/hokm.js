@@ -156,7 +156,7 @@ class Table {
   addHuman(name, uid) {
     const old = this.seatByUid(uid);
     if (old >= 0) { this.setConnected(old, true); return { seat: old }; }
-    // Wer mitten in der Hand gegangen ist und zurückkommt, bekommt seinen alten Platz (nie zwei Plätze pro Konto)
+    // Wer mitten in der Hand gegangen ist und zurückkommt, bekommt seinen alten Platz (nie zwei Plätze pro Spieler)
     const back = this.seats.findIndex(s => s && !s.bot && s.leaving && s.uid === uid);
     if (back >= 0) {
       const s = this.seats[back];

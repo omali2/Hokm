@@ -1,19 +1,17 @@
 'use strict';
 /**
- * End-to-End-Test: echter HTTP/WebSocket-Server mit den festen Tischen (Speicher-Datenbank).
- * Prüft Anmeldung, Spielen über WebSocket (Sicht nur auf eigene Karten), Bots-Taste,
- * Gesperrte werden geräumt und der gemeinsame Admin-Verweis.
+ * End-to-End-Test: echter HTTP/WebSocket-Server mit den festen Tischen (ohne Datenbank, ohne Konten).
+ * Prüft Name/Spieler-ID beim Verbinden, Spielen über WebSocket (Sicht nur auf eigene Karten),
+ * Bots-Taste und die Rückkehr an den Platz nach einem Verbindungsabbruch.
  */
 process.env.TIME_SCALE = '0.002';
-process.env.REGISTER_MAX = '1000';
-process.env.STORE = 'memory';
 process.env.TURN_MS = '1000000'; // mal TIME_SCALE: genug Zeit für den Test-Spieler
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const http = require('node:http');
 const WebSocket = require('ws');
-const { server, wss, rooms, store, ready, sweepBlocked } = require('../server/server');
+const crypto = require('node:crypto');
+const { server, wss, rooms } = require('../server/server');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function waitFor(cond, ms = 15000, what = 'Bedingung') {
@@ -26,7 +24,6 @@ async function waitFor(cond, ms = 15000, what = 'Bedingung') {
 
 let base;
 test.before(async () => {
-  await ready;
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   base = server.address().port;
 });
@@ -36,32 +33,16 @@ test.after(async () => {
   await new Promise((r) => server.close(r));
 });
 
-function call(method, p, body, cookie) {
-  return new Promise((resolve, reject) => {
-    const data = body === undefined ? null : JSON.stringify(body);
-    const req = http.request(
-      { host: '127.0.0.1', port: base, path: p, method, headers: { ...(data ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data) } : {}), ...(cookie ? { Cookie: cookie } : {}) } },
-      (res) => {
-        let out = '';
-        res.on('data', (d) => (out += d));
-        res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: out && res.headers['content-type'].includes('json') ? JSON.parse(out) : out, setCookie: res.headers['set-cookie'] }));
-      }
-    );
-    req.on('error', reject);
-    req.end(data);
-  });
-}
-const PASSWORD = 'geheim-1234';
-async function account(name) {
-  const r = await call('POST', '/api/register', { username: name, password: PASSWORD });
-  assert.equal(r.status, 200, JSON.stringify(r.body));
-  const u = await store.findUserByName(name.toLocaleLowerCase('de'));
-  return { cookie: r.setCookie[0].split(';')[0], id: u._id };
+const newPid = () => crypto.randomBytes(18).toString('base64url');
+const wsUrl = (name, pid) => `ws://127.0.0.1:${base}/ws?pid=${encodeURIComponent(pid)}&name=${encodeURIComponent(name)}`;
+
+function get(p) {
+  return fetch(`http://127.0.0.1:${base}${p}`, { redirect: 'manual' });
 }
 
-function client(cookie) {
-  const ws = new WebSocket(`ws://127.0.0.1:${base}/ws`, { headers: { Cookie: cookie } });
-  const c = { ws, state: null, lobby: null, errors: [], left: false, closed: null, leaks: 0, plays: 0 };
+function client(name, pid = newPid()) {
+  const ws = new WebSocket(wsUrl(name, pid));
+  const c = { ws, pid, state: null, lobby: null, errors: [], left: false, closed: null, leaks: 0, plays: 0 };
   ws.on('message', (d) => {
     const m = JSON.parse(d.toString());
     if (m.t === 'state') {
@@ -87,27 +68,32 @@ function client(cookie) {
   return c;
 }
 
-test('Ohne Anmeldung kein WebSocket, Admin leitet zu Baccarat um', async () => {
-  const r = await call('GET', '/admin');
-  assert.equal(r.status, 302);
-  assert.equal(r.headers.location, '/admin');
-  const me = await call('GET', '/api/me');
-  assert.equal(me.status, 401);
-  await assert.rejects(new Promise((res, rej) => {
-    const w = new WebSocket(`ws://127.0.0.1:${base}/ws`);
-    w.on('open', res); w.on('error', rej);
-  }));
+const rejected = (u) =>
+  new Promise((res, rej) => {
+    const w = new WebSocket(u);
+    w.on('open', () => rej(new Error('verbunden')));
+    w.on('error', res);
+  });
+
+test('Statische Seite, keine API, WebSocket nur mit gültigem Namen und Spieler-ID', async () => {
+  assert.equal((await get('/')).status, 200);
+  assert.equal((await get('/api/me')).status, 404);
+  await rejected(`ws://127.0.0.1:${base}/ws`);
+  await rejected(wsUrl('A', newPid())); // Name zu kurz
+  await rejected(wsUrl('Anna', 'kurz')); // ID zu kurz
+  await rejected(wsUrl('<b>x</b>', newPid())); // Zeichen nicht erlaubt
 });
 
-test('Registrieren, Hinsetzen, ein Spiel über WebSocket und Aufstehen', async () => {
-  const a = await account('Anna');
-  const c = client(a.cookie);
+test('Hinsetzen, ein Spiel über WebSocket und Aufstehen', async () => {
+  const c = client('Anna');
   await c.open;
   await waitFor(() => c.lobby, 3000, 'Lobby');
   assert.equal(c.lobby.length, 6);
   c.send({ t: 'join', table: 'tisch-1' });
   await waitFor(() => c.state && c.state.phase !== 'idle', 5000, 'Hand beginnt');
   assert.equal(c.state.seats.filter((s) => s && s.bot).length, 3);
+  assert.equal(c.state.seats[c.state.me].name, 'Anna');
+  assert.ok(!JSON.stringify(c.state).includes(c.pid), 'Spieler-ID wird nicht verschickt');
   await waitFor(() => c.plays >= 10, 20000, 'Karten gespielt');
   assert.equal(c.leaks, 0);
   assert.deepEqual(c.errors, []);
@@ -118,9 +104,7 @@ test('Registrieren, Hinsetzen, ein Spiel über WebSocket und Aufstehen', async (
 });
 
 test('Mit/ohne Bots über die Lobby; zweiter Mensch sperrt die Umschaltung', async () => {
-  const a = await account('Bea');
-  const b = await account('Carl');
-  const ca = client(a.cookie), cb = client(b.cookie);
+  const ca = client('Bea'), cb = client('Carl');
   await ca.open; await cb.open;
   await waitFor(() => ca.lobby && cb.lobby);
   ca.send({ t: 'bots', table: 'tisch-2', on: false });
@@ -138,19 +122,21 @@ test('Mit/ohne Bots über die Lobby; zweiter Mensch sperrt die Umschaltung', asy
   ca.ws.close(); cb.ws.close();
 });
 
-test('Gesperrtes Konto wird vom Tisch geräumt und getrennt', async () => {
-  const a = await account('Dora');
-  const c = client(a.cookie);
-  await c.open;
-  await waitFor(() => c.lobby);
-  c.send({ t: 'join', table: 'tisch-3' });
-  await waitFor(() => c.state, 3000, 'Sitz');
-  await store.setBlocked(a.id, true);
-  await sweepBlocked();
-  await waitFor(() => c.closed === 4003, 3000, 'getrennt');
-  assert.ok(rooms.get('tisch-3').table.seats.every((s) => !s));
-  const me = await call('GET', '/api/me', undefined, a.cookie);
-  assert.equal(me.status, 401);
-  const login = await call('POST', '/api/login', { username: 'Dora', password: PASSWORD });
-  assert.equal(login.status, 403);
+test('Gleiche Spieler-ID kommt nach Verbindungsabbruch an den Platz zurück', async () => {
+  const pid = newPid();
+  const c1 = client('Dora', pid);
+  await c1.open;
+  await waitFor(() => c1.lobby);
+  c1.send({ t: 'join', table: 'tisch-3' });
+  await waitFor(() => c1.state, 3000, 'Sitz');
+  const seat = c1.state.me;
+  c1.ws.close();
+  await waitFor(() => c1.closed != null, 3000, 'getrennt');
+  const c2 = client('Dora', pid);
+  await c2.open;
+  await waitFor(() => c2.state, 3000, 'zurück am Platz');
+  assert.equal(c2.state.me, seat);
+  c2.send({ t: 'leave' });
+  await waitFor(() => c2.left, 3000, 'Aufstehen');
+  c2.ws.close();
 });

@@ -1,11 +1,12 @@
 # Hokm
 
-Persisches Stichspiel für vier Spieler (zwei Teams) im Browser – mit Bots, auf Deutsch und Englisch. Gleiche Konten wie Baccarat und Poker.
+Persisches Stichspiel im Browser: vier Spieler in zwei Teams (oder zwei im Duell), mit Bots, auf Deutsch und Englisch.
+Keine Datenbank, keine Registrierung – man gibt nur einen Namen ein und setzt sich an einen Tisch.
 
 ```
 npm install
-STORE=memory npm start      # Test ohne Datenbank, http://localhost:3000
+npm start      # http://localhost:3000
 npm test
 ```
 
-Betrieb hinter nginx unter `/hokm/` (Port 3002, `TRUST_PROXY=1`): siehe CLAUDE.md und die Hinweise im Gespräch.
+Läuft auch unter einem Unterpfad hinter einem Proxy (z. B. `/hokm/`, mit `TRUST_PROXY=1`); WebSockets müssen durchgereicht werden.

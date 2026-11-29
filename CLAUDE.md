@@ -1,26 +1,24 @@
 # CLAUDE.md
 
-Hokm (persisches Stichspiel, 2 gegen 2) als Online-Mehrspieler im Browser. Kein Geld im Spiel, es geht um Punkte.
+Hokm (persisches Stichspiel, 2 gegen 2) als Online-Mehrspieler im Browser. Kein Geld im Spiel, es geht um Punkte. Eigenständig: keine Datenbank, keine Konten.
 Kommentare im Code: Deutsch. Das Spiel gibt es auf Deutsch und Englisch (Umschalter DE/EN; im Browser gemerkt, Schlüssel `hokm_lang`). Texte stehen nur in `scripts/gen-i18n.py` (Paare Schlüssel/Deutsch/Englisch); `python3 scripts/gen-i18n.py` schreibt daraus `public/i18n.js` (nicht von Hand ändern). Der Server schickt Schlüssel plus Werte (`_log('log.x', {…})`, Fehler `E('err.x')`), der Client übersetzt.
 
-Teilt mit Baccarat („Chemin de Fer“) und Poker: Konten, Datenbank (`chemin_de_fer`), Sitzungs-Cookie `cdf_session` und Admin (`/admin` von Baccarat; `/admin` hier leitet dorthin, `ADMIN_URL`). Gesperrt/gelöscht wird dort (`users.blocked`); Hokm prüft es bei Anmeldung, Sitzung und alle 15 s (`sweepBlocked`, `kickUser`). Keine Wallet, keine Chips.
+Spieler ohne Konto: Der Browser erzeugt einmal eine zufällige Spieler-ID (`hokm_pid`) und merkt sich den Namen (`hokm_name`), beides in localStorage. Der WebSocket verbindet mit `/ws?pid=…&name=…` (ID `[A-Za-z0-9_-]{16,64}`, Name 2–16 Zeichen: Buchstaben, Ziffern, Leerzeichen, `_ . -`; sonst 400). Die ID dient als `uid` am Tisch (Rückkehr an den Platz nach Abbruch) und wird nie an andere Spieler geschickt. Alle Zustände liegen nur im Arbeitsspeicher; ein Neustart leert die Tische.
 
 ## Befehle
 
-- `npm install` – installiert `ws` und `mongodb`
-- `npm start` – Server auf `http://localhost:3000` (`PORT`). Braucht MongoDB (`MONGODB_URI`, `MONGODB_DB`, Standard `chemin_de_fer`)
-- `STORE=memory npm start` – Konten nur im Arbeitsspeicher (Entwicklung/Tests)
-- `npm test` = `node --test` (ohne Pfad!). Tests laufen mit `STORE=memory`.
-- `TRUST_PROXY=1` hinter nginx. `TIME_SCALE=0.2` verkürzt Pausen (nur Entwicklung/Tests), `TURN_MS` ändert die Bedenkzeit.
-- `scripts/user.js <Name> <Passwort>` legt ein Spieler-Konto an. `npm run check-db` prüft MongoDB.
+- `npm install` – installiert `ws` (einzige Abhängigkeit)
+- `npm start` – Server auf `http://localhost:3000` (`PORT`)
+- `npm test` = `node --test` (ohne Pfad!)
+- `TRUST_PROXY=1` hinter einem Proxy (Herkunfts-Check mit `X-Forwarded-Host`). `TIME_SCALE=0.2` verkürzt Pausen (nur Entwicklung/Tests), `TURN_MS` ändert die Bedenkzeit.
 
 ## Aufbau
 
 - `server/hokm.js` – `Table`: Zustandsautomat ohne Netzwerkcode. Phasen `idle`, `chooseTrump`, `play` (mit Stichpause, `toAct = -1`), `handEnd`, `matchEnd`. Bots (`botTrump`, `botCard`), Zeitlimits, `view(seat)`, `lobbyInfo()`.
-- `server/server.js` – statische Dateien, Anmelde-API, WebSocket `/ws`, feste Tische (`TABLE_DEFS`: `anfaenger` 60 s Bedenkzeit, `tisch-1..3` 30 s, `duell-1..2` mit `players: 2`). Nachrichten: `join{table}`, `trump{suit}`, `play{card}`, `leave`, `bots{table?,on}`.
-- `server/auth.js`, `server/store.js` – wie bei Poker (Konten/Sitzungen, MongoDB oder Speicher).
+- `server/server.js` – statische Dateien, WebSocket `/ws` (Name und Spieler-ID in der Adresse), feste Tische (`TABLE_DEFS`: `anfaenger` 60 s Bedenkzeit, `tisch-1..3` 30 s, `duell-1..2` mit `players: 2`). Nachrichten: `join{table}`, `trump{suit}`, `play{card}`, `leave`, `bots{table?,on}`.
 - `public/` – Client ohne Build (`index.html`, `style.css`, `app.js`, `i18n.js`). Nur relative Adressen (`BASE`), damit es unter `/hokm/` läuft.
 - `test/` – `hokm` (Regeln, Punkte, Simulation), `e2e` (echter Server).
+- Trumpf-Anzeige: neben dem Hakem-Abzeichen als „Hokm: Kreuz ♣“ (`hokmTag()` in `app.js`), nicht oben in der Leiste.
 
 ## Regeln, die man nicht versehentlich ändern darf
 
@@ -32,9 +30,3 @@ Teilt mit Baccarat („Chemin de Fer“) und Poker: Konten, Datenbank (`chemin_d
 - Plätze: Mensch nimmt einen freien oder einen Bot-Platz (übernimmt dessen Karten). Wer mitten in der Hand geht, ist `leaving` (Autopilot) bis zur nächsten Hand; sitzt kein Mensch mehr am Tisch, wird alles zurückgesetzt (`_shutdown`, `botsOn = true`). Zeit abgelaufen → Bot-Zug, zweimal in Folge → `away` (Autopilot).
 - Mit/ohne Bots: `botsOn` je Tisch (Standard an), `setBotsOn` nur ohne anderen Menschen am Tisch (`err.botsOthers`). Ohne Bots startet eine Hand erst mit 4 Menschen; Ausschalten bricht eine laufende Hand ab.
 - Pausen in `CFG` (`hokm.js`): Stichpause 1,8 s, nach der Hand 7 s, nach dem Spiel 14 s, Bots denken 0,7–1,7 s. Tests mit `timeScale: 1` brauchen genug Zeit.
-- Spielauswahl: `gamesHTML()` in `app.js` (Baccarat `../`, Poker `../poker/`, Hokm `./`), in den anderen Projekten gespiegelt.
-
-## Umgebungshinweise
-
-- Cloud-Umgebung blockiert `registry.npmjs.org`: `ws` über `NODE_PATH=/opt/npm-tools/node_modules` nutzen.
-- Die Mongo-Variante von `store.js` ist dort nicht getestet.
